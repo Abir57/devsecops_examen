@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -14,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Run Gitleaks scan
         continue-on-error: true
@@ -32,8 +35,19 @@ jobs:
           path: results.sarif
           if-no-files-found: ignore
 
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: .
+          args: >
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+
       - name: Login to Docker Hub
-        uses: docker/login-action@v2
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -44,15 +58,15 @@ jobs:
       - name: Test and scan with OWASP ZAP
         run: |
           mkdir -p zap-reports
-          chmod 777 zap-reports
+          chmod 775 zap-reports
           docker run -d --name examen-test -p 8080:80 $DOCKER_IMAGE_NAME
           sleep 5
-          curl -f http://localhost:8080 || exit 1
+          curl -4 -f http://127.0.0.1:8080 || exit 1
 
           docker run --rm --network host \
             -v "$(pwd)/zap-reports:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py -t http://localhost:8080 -r zap_report.html -J zap_report.json || true
+            zap-baseline.py -t http://127.0.0.1:8080 -r zap_report.html -J zap_report.json || true
 
           docker stop examen-test
           docker rm examen-test
