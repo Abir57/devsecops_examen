@@ -1,2 +1,5 @@
 FROM prom/prometheus:latest
-COPY prometheus.yml /etc/prometheus/prometheus.yml
+
+COPY --chown=nobody:nobody prometheus.yml /etc/prometheus/prometheus.yml
+
+USER nobody
