@@ -65,6 +65,13 @@ jobs:
           path: zap-reports/
           if-no-files-found: ignore
 
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          image-ref: ${{ env.DOCKER_IMAGE_NAME }}
+          format: 'table'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
+
       - name: Push Docker image
         run: docker push $DOCKER_IMAGE_NAME
-        #hello
