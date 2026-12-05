@@ -61,9 +61,16 @@ jobs:
         run: |
           mkdir -p zap-reports
           chmod 775 zap-reports
-          docker run -d --name examen-test -p 8080:80 $DOCKER_IMAGE_NAME
+
+          docker run -d --name examen-test -p 8080:8080 $DOCKER_IMAGE_NAME
           sleep 5
-          curl -4 -f http://127.0.0.1:8080 || exit 1
+
+          echo "=== Etat du conteneur ==="
+          docker ps -a --filter name=examen-test
+          echo "=== Logs du conteneur ==="
+          docker logs examen-test
+
+          curl -4 -f --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080 || exit 1
 
           docker run --rm --network host \
             -v "$(pwd)/zap-reports:/zap/wrk:rw" \
