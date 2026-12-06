@@ -1,5 +1,5 @@
 FROM prom/prometheus:latest
 
-COPY --chown=nobody:nobody prometheus.yml /etc/prometheus/prometheus.yml
+COPY --chown=root:root --chmod=644 prometheus.yml /etc/prometheus/prometheus.yml
 
 USER nobody

@@ -1,6 +1,6 @@
 FROM nginxinc/nginx-unprivileged:alpine
 
-COPY --chown=nginx:nginx index.html /usr/share/nginx/html/index.html
+COPY --chown=root:root --chmod=644 index.html /usr/share/nginx/html/index.html
 
 USER nginx
 
