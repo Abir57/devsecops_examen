@@ -35,6 +35,16 @@ jobs:
           path: results.sarif
           if-no-files-found: ignore
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run tests with coverage
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+
       - name: SonarCloud Scan
         # SonarSource/sonarqube-scan-action v5.0.0
         uses: SonarSource/sonarqube-scan-action@0303d6b62e310685c0e34d0b9cde218036885c4d
@@ -46,6 +56,11 @@ jobs:
           args: >
             -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.sources=.
+            -Dsonar.tests=.
+            -Dsonar.exclusions=node_modules/**,coverage/**,**/*.test.js
+            -Dsonar.test.inclusions=**/*.test.js
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
 
       - name: Login to Docker Hub
         # docker/login-action v3.7.0

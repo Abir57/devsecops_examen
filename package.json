@@ -1,0 +1,13 @@
+{
+  "name": "devsecops-examen",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest --coverage --coverageReporters=lcov"
+  },
+  "jest": {
+    "collectCoverageFrom": ["app.js"]
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
