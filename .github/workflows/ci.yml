@@ -42,7 +42,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npm test
 
       - name: SonarCloud Scan
